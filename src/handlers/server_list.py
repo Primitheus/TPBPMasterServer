@@ -3,6 +3,7 @@
 import logging
 
 from src.models.game_server import GameServer, ServerRegistry
+from src.protocol.constants import ENCODING
 
 logger = logging.getLogger(__name__)
 
@@ -13,9 +14,15 @@ _RESPONSE_FIELDS: list[tuple[str, str]] = [
     ("maxplayers", "MaxPlayers"),
     ("mapname", "Senario"),
     ("gamemode", "gamemode"),
+    ("comp_class", "CompClass"),
+    ("friends_only", "FriendsOnly"),
+    ("fleet_size", "FleetSize"),
+    ("vic_pts", "VicPts"),
+    ("host_version", "HostVersion"),
+    ("host_code", "HostCode"),
     ("hostport", "Port"),
-    ("ip", "ip_address"),
-    ("hostport", "ip_port"),
+    ("ip_address", "ip_address"),
+    ("ip_port", "ip_port"),
 ]
 
 
@@ -33,15 +40,15 @@ class ServerListHandler:
     def __init__(self, registry: ServerRegistry) -> None:
         self.registry = registry
 
-    def handle(self, data: dict[str, str]) -> str:
+    def handle(self, data: dict[str, str]) -> bytes:
         """Process a server list query and return the formatted response.
 
         Args:
             data: Parsed key-value pairs from the query packet.
 
         Returns:
-            Formatted response string containing all matching servers,
-            or empty string if no servers match.
+            Formatted response bytes containing all matching servers,
+            or empty bytes if no servers match.
         """
         gamename = data.get("gamename", "")
         servers = self.registry.get_active_servers()
@@ -51,9 +58,10 @@ class ServerListHandler:
             servers = [s for s in servers if s.gametype == gamename]
 
         if not servers:
-            return ""
+            return b""
 
-        return "".join(self._format_server(s) for s in servers)
+        response = "".join(self._format_server(s) for s in servers)
+        return response.encode(ENCODING)
 
     def _format_server(self, server: GameServer) -> str:
         """Format a single server entry as a protocol response string.

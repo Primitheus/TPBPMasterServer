@@ -6,26 +6,39 @@ from src.models.game_server import GameServer, ServerRegistry
 
 logger = logging.getLogger(__name__)
 
-# Fields from heartbeat packets mapped to GameServer attributes
+# Fields from heartbeat packets mapped to GameServer attributes.
+# All fields from protocol spec §5.2 (heartbeat/query_port handled separately).
 _FIELD_MAP: dict[str, str] = {
-    "GameName": "hostname",
     "gamename": "gametype",
-    "Senario": "mapname",
+    "GameName": "hostname",
+    "gamemode": "gamemode",
+    "gamever": "gamever",
     "NumPlayers": "numplayers",
     "MaxPlayers": "maxplayers",
+    "Senario": "mapname",  # Intentionally misspelled to match game binary
+    "CompClass": "comp_class",
+    "FriendsOnly": "friends_only",
+    "FleetSize": "fleet_size",
+    "VicPts": "vic_pts",
+    "HostVersion": "host_version",
+    "HostCode": "host_code",
     "Port": "hostport",
-    "gamemode": "gamemode",
+    "ip_address": "ip_address",
+    "ip_port": "ip_port",
 }
 
 # Fields that should be parsed as integers
-_INT_FIELDS: set[str] = {"numplayers", "maxplayers", "hostport"}
+_INT_FIELDS: set[str] = {
+    "numplayers", "maxplayers", "hostport", "friends_only",
+    "fleet_size", "vic_pts", "ip_port",
+}
 
 
 class HeartbeatHandler:
     """Processes heartbeat packets from game hosts.
 
     Heartbeat format (from protocol.md):
-        heartbeat\<query_port>\gamename\<id>\GameName\<name>\...\end\
+        heartbeat\\<query_port>\\gamename\\<id>\\GameName\\<name>\\...\\end\\
 
     The handler registers new servers, updates existing entries on
     subsequent heartbeats, and supports explicit deregistration on

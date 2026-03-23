@@ -25,6 +25,15 @@ class GameServer:
     hostport: int = 0
     password: bool = False
     gamemode: str = "open"
+    comp_class: str = ""
+    friends_only: int = 0
+    fleet_size: int = 0
+    vic_pts: int = 0
+    host_version: str = ""
+    host_code: str = ""
+    gamever: str = ""
+    ip_address: str = ""
+    ip_port: int = 0
     last_heartbeat: float = field(default_factory=time.time)
 
     @property
@@ -52,6 +61,15 @@ class GameServer:
             "hostip": self.ip,
             "password": "1" if self.password else "0",
             "gamemode": self.gamemode,
+            "CompClass": self.comp_class,
+            "FriendsOnly": str(self.friends_only),
+            "FleetSize": str(self.fleet_size),
+            "VicPts": str(self.vic_pts),
+            "HostVersion": self.host_version,
+            "HostCode": self.host_code,
+            "gamever": self.gamever,
+            "ip_address": self.ip_address,
+            "ip_port": str(self.ip_port),
         }
 
 

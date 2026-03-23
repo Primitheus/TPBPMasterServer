@@ -38,7 +38,7 @@ class HeartbeatHandler:
     """Processes heartbeat packets from game hosts.
 
     Heartbeat format (from protocol.md):
-        heartbeat\<query_port>\gamename\<id>\GameName\<name>\...\end\
+        heartbeat\\<query_port>\\gamename\\<id>\\GameName\\<name>\\...\\end\\
 
     The handler registers new servers, updates existing entries on
     subsequent heartbeats, and supports explicit deregistration on

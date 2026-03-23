@@ -1,0 +1,6 @@
+# Production dependencies (stdlib only)
+# No external dependencies required - uses asyncio, struct, logging, json
+
+# Development dependencies
+pytest>=7.0
+pytest-asyncio>=0.21
